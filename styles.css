@@ -965,24 +965,34 @@ body::before {
 
 /* Overview cloud frames: border-image repeats the supplied pixel edges at native scale. */
 .week-board {
-  border: 18px solid transparent;
-  border-image: url("assets/ui/cloud-frame-night.png") 42 fill / 18px / 0 round;
+  border: 0;
+  border-image: none;
   border-radius: 0;
-  background: transparent;
-  padding: 20px 24px 14px;
-}
-.week-day, .week-day + .week-day {
-  border: 12px solid transparent;
-  border-image: url("assets/ui/cloud-frame-night.png") 42 fill / 12px / 0 round;
-  border-radius: 0;
-  background-color: transparent;
-}
-.week-day.today {
-  border: 9px solid transparent;
-  border-image: url("assets/ui/button-gold.png") 18 fill / 9px / 0 stretch;
   background: transparent;
   box-shadow: none;
+  padding: 12px 0 8px;
 }
+.week { gap: 9px; border: 0; }
+.week-day, .week-day + .week-day {
+  border: 0;
+  align-items: center;
+  text-align: center;
+  background-image: url("assets/ui/week-cloud-night.png");
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: auto 110%;
+  padding: 12px 4px;
+}
+.week-day.today {
+  background-image: url("assets/ui/week-cloud-gold.png");
+  box-shadow: none;
+}
+.week-day.today .dnum { color: #24214F; }
+.week-day .dcount { display: inline-flex; min-height: 16px; justify-content: center; align-items: center; gap: 3px; }
+.week-day .dcount img { width: 11px; height: 13px; object-fit: contain; image-rendering: pixelated; }
+.week-day.today .dcount { color: #24214F; }
+.week-moon-mark { width: 17px; height: 24px; margin-right: 5px; object-fit: contain; vertical-align: -4px; image-rendering: pixelated; }
 .today-agenda {
   border: 30px solid transparent;
   border-image: url("assets/ui/cloud-frame-cream.png") 94 48 48 48 fill / 30px 24px 24px 24px / 0 round;
@@ -1010,7 +1020,75 @@ body::before {
 }
 @media (max-width: 720px) {
   .today-agenda { border-width: 24px 18px 20px; border-image-width: 24px 18px 20px; padding: 6px 8px; }
-  .week-board { border-width: 15px; border-image-width: 15px; padding: 16px 14px 12px; }
-  .week-day, .week-day + .week-day { border-width: 9px; border-image-width: 9px; }
+  .week-board { border: 0; padding: 8px 0 4px; }
+  .week { grid-template-columns: repeat(7, minmax(76px, 1fr)); gap: 6px; }
+  .week-day, .week-day + .week-day { min-height: 88px; padding: 10px 2px; }
   .due-soon-card { border-width: 18px; border-image-width: 18px; }
 }
+
+@media (min-width: 721px) and (max-width: 1050px) {
+  .week { grid-template-columns: repeat(7, minmax(84px, 1fr)); overflow-x: auto; gap: 8px; }
+}
+
+/* ---- Readability, week clouds, disabled buttons and phone layout ---- */
+
+/* The cream cloud is a light surface, so give everything inside it dark ink. */
+.today-agenda { --ink: #24214F; --ink2: #45427A; --ink3: #55528A; --danger: #A8405C; }
+
+/* Signup small print: replace leftover light-theme greys. */
+.onboarding-page .choice small,
+.onboarding-page .keyboard-hint,
+.onboarding-page .preview-day > span,
+.onboarding-page .preview-foot { color: var(--ink2) !important; }
+.onboarding-page .preview-day small { color: var(--ink2); }
+.onboarding-page .choice[aria-pressed="true"] small { color: #45427A !important; }
+
+/* Unavailable buttons use the grey button art. */
+.button.primary:disabled,
+.onboarding-page .next-button:disabled { border-color: transparent; border-image-source: url("assets/ui/button-muted.png"); background: transparent; color: #171C42; cursor: default; filter: none; }
+
+/* Week days: rounder cloud art at an exact 2x pixel scale. */
+.week-day, .week-day + .week-day { min-height: 90px; gap: 1px; justify-content: center; padding: 8px 2px 6px; background-size: 84px 84px; image-rendering: pixelated; }
+.week-day { background-image: url("assets/ui/week-puff-night.png") !important; }
+.week-day.today { background-image: url("assets/ui/week-puff-gold.png") !important; }
+.week-day:hover, .week-day.today:hover { background-color: transparent; filter: brightness(1.08); }
+.week-day .dow, .week-day .dcount { color: #F4F2FC; line-height: 1.2; }
+.week-day .dnum { line-height: 1.05; }
+.week-day.today .dow, .week-day.today .dcount { color: #24214F; }
+
+/* Phones: compact menu, and the Moon button sits at the top so it covers no content. */
+@media (max-width: 720px) {
+  .week { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; overflow: visible; }
+  .week-day, .week-day + .week-day { flex: 0 0 84px; width: 84px; }
+  .sidebar { padding: 12px 16px; }
+  .sidebar .brand { padding: 0 0 10px; }
+  .sidebar .nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sidebar .nav-secondary { margin-top: 4px; padding-top: 6px; }
+  .sidebar .nav-link { padding: 7px 10px; font-size: 13px; }
+  .sidebar .nav-link.active::before { display: none; }
+  .sidebar > .companion-card { display: none; }
+  .moon-guide-fab { position: absolute; top: 6px; right: 12px; bottom: auto; width: 48px; height: 48px; }
+  .moon-guide-fab-sprite { width: 38px; height: 38px; }
+  .moon-guide-fab-label { display: none; }
+  .onboarding-page .moon-guide-fab { right: 150px; }
+  .moon-guide-panel { right: 12px; bottom: 12px; max-height: calc(100vh - 24px); }
+}
+
+/* New week clouds are dark in both themes, so their day numbers stay light. */
+.week-day .dnum { color: #F4F2FC; }
+.week-day.today .dnum { color: #24214F; }
+
+/* Light theme: panels that stay dark need light text. */
+:root[data-theme="light"] .due-soon-card,
+:root[data-theme="light"] .signup-guide-card,
+:root[data-theme="light"] .week-preview { --ink: #F4F2FC; --ink2: #D5D7F6; --ink3: #C3C6EE; --danger: #FFAA98; --line: rgba(185, 189, 240, .28); color: var(--ink); }
+:root[data-theme="light"] .signup-guide-card,
+:root[data-theme="light"] .week-preview { background: #2C3269; }
+:root[data-theme="light"] .week-preview :is(span, small, p, strong, h2, h3, div):not(.today *):not(.preview-overline) { color: var(--ink2); }
+:root[data-theme="light"] .due-soon-card :is(h2, strong, .button) { color: var(--ink); }
+:root[data-theme="light"] .due-soon-card .button.secondary { background-color: transparent; }
+:root[data-theme="light"] .nav-link.active { color: #F4F2FC; }
+:root[data-theme="light"] .seg { background: #E8E8F7; }
+:root[data-theme="light"] .onboarding-page :is(.story-kicker, .brand-period, .feature-list span, .onboarding-topbar a span) { color: #7A5310; }
+:root[data-theme="light"] .onboarding-page .onboarding-topbar a { color: #24214F; }
+:root[data-theme="light"] .onboarding-page .story-kicker { color: #7A5310 !important; }

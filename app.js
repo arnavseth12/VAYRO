@@ -65,7 +65,7 @@
 
   function formatTime(value) {
     if (!value) return "Any time";
-    return fromISO(`2000-01-01T${value}`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    return new Date(`2000-01-01T${value}`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   }
 
   function showToast(message) {
@@ -246,7 +246,8 @@
       const eventCount = state.events.filter((event) => event.date === key).length;
       const dueCount = state.assignments.filter((item) => !item.done && item.date === key).length;
       const count = eventCount + dueCount;
-      return `<div class="week-day${key === todayISO() ? " today" : ""}"><span class="tick"></span><span class="dow">${date.toLocaleDateString(undefined, { weekday: "short" })}</span><span class="dnum">${date.getDate()}</span><span class="dcount">${count || "·"}</span></div>`;
+      const isToday = key === todayISO();
+      return `<div class="week-day${isToday ? " today" : ""}"><span class="tick"></span><span class="dow">${date.toLocaleDateString(undefined, { weekday: "short" })}</span><span class="dnum">${date.getDate()}</span><span class="dcount">${count ? `${count} ${count === 1 ? "item" : "items"}` : ""}</span></div>`;
     }).join("");
     host.querySelectorAll(".week-day").forEach((day, index) => {
       const date = new Date(start);
@@ -256,7 +257,7 @@
       const link = document.createElement("a");
       link.className = day.className;
       link.href = `calendar.html?date=${key}`;
-      const itemCount = Number(day.querySelector(".dcount").textContent);
+      const itemCount = parseInt(day.querySelector(".dcount").textContent, 10) || 0;
       const itemSummary = itemCount === 1 ? "1 item" : `${itemCount} items`;
       link.setAttribute("aria-label", `${spokenDate}, ${itemCount ? itemSummary : "no items"}`);
       link.innerHTML = day.innerHTML;
