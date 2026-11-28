@@ -6,10 +6,12 @@
   const answers = [
     { match: /moss|buddy|companion|grow|growth|pet/i, text: "Moss gets a new look after 3, 8, and 15 completed focus sessions. There’s no deadline, and breaks never take anything away." },
     { match: /save|data|private|stored|backup|export|import/i, text: "Your work stays in this browser on this device. Open Settings → Backup to download a copy or restore one later." },
+    { match: /\bsteps?\b|break.*down|break.*into|big task/i, text: "Open Assignments and choose Break into steps under any assignment. Add small steps and check them off as you go. Study planner is there for separate study tasks." },
+    { match: /\bbreaks?\b|rest|nap/i, text: "When a focus session finishes, I\u2019ll suggest a 5-minute break. Start it or choose Not now. Keep Overview open while the timer or break is running." },
+    { match: /planner|study task/i, text: "Study planner keeps your separate study tasks and their target dates in one place." },
     { match: /timer|focus|session|pause/i, text: "Choose 25, 45, or 60 minutes, then press Start. You can pause or change the length whenever you need. A completed session is saved to your focus history." },
     { match: /assignment|deadline|due date|homework/i, text: "Open Assignments to add a class, due date, and note. Your next deadlines also appear in Upcoming today and the calendar." },
     { match: /calendar|class|event|schedule/i, text: "Open Calendar to add classes, tests, study time, or personal events. Select a day to see what is already planned." },
-    { match: /planner|steps|break.*down|big task/i, text: "Study planner lets you split a larger piece of work into smaller steps and keep the next action visible." },
     { match: /grade|score|average/i, text: "Open Grades to save a score and its maximum points. Vayro calculates your average from the scores you enter." },
     { match: /library|material|resource|link/i, text: "Study library is a place to save links, notes, videos, and other resources for later." },
     { match: /signup|setup|change.*answer|skip/i, text: "Setup answers stay on this device. You can go back while setting up, skip the process, and change your workspace choices later." }

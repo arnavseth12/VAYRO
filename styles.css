@@ -1092,3 +1092,59 @@ body::before {
 :root[data-theme="light"] .onboarding-page :is(.story-kicker, .brand-period, .feature-list span, .onboarding-topbar a span) { color: #7A5310; }
 :root[data-theme="light"] .onboarding-page .onboarding-topbar a { color: #24214F; }
 :root[data-theme="light"] .onboarding-page .story-kicker { color: #7A5310 !important; }
+
+/* ---- Moss cheer and sleep sheets: one row per growth look ---- */
+.companion-motion:is([data-motion="cheer"], [data-motion="sleep"]) .pixel-pet { width: 100%; height: auto; aspect-ratio: 1; background: none; animation: none; }
+.companion-motion:is([data-motion="cheer"], [data-motion="sleep"]) .pixel-pet-stage { display: block; height: 100%; background-repeat: no-repeat; image-rendering: pixelated; }
+.companion-motion[data-motion="cheer"] .pixel-pet-stage { width: 600%; background-image: url("assets/moss/moss-cheer.png"); background-size: 100% 400%; animation: moss-sheet .8s steps(6) infinite; }
+.companion-motion[data-motion="sleep"] .pixel-pet-stage { width: 800%; background-image: url("assets/moss/moss-sleep.png"); background-size: 100% 400%; animation: moss-sheet 3.2s steps(8) infinite; }
+.pixel-pet[data-stage="0"] .pixel-pet-stage { background-position-y: 0; }
+.companion-motion .pixel-pet[data-stage="1"]:is(*) .pixel-pet-stage { background-position-y: 33.333%; }
+.companion-motion .pixel-pet[data-stage="2"]:is(*) .pixel-pet-stage { background-position-y: 66.667%; }
+.companion-motion .pixel-pet[data-stage="3"]:is(*) .pixel-pet-stage { background-position-y: 100%; }
+.companion-motion[data-motion="study"] .pixel-pet .pixel-pet-stage { background-position-y: 0; }
+@keyframes moss-sheet { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .companion-motion .pixel-pet-stage { animation: none !important; } }
+
+/* ---- Break reminder ---- */
+.break-card[hidden], .break-card [hidden] { display: none; }
+.break-card { display: grid; grid-template-columns: 52px 1fr; gap: 10px 12px; align-items: center; padding-top: 16px; border-top: 1px solid var(--line); }
+.break-moon { width: 52px; height: 52px; border-radius: 50%; background: #171C42 url("assets/moon-guide/moon-poses.png") 0 0 / 400% 100% no-repeat; image-rendering: pixelated; }
+.break-message { color: var(--ink); font-size: 14px; line-height: 1.45; }
+.break-clock { color: var(--ink); font-family: var(--mono); font-size: 24px; }
+.break-actions { display: flex; grid-column: 1 / -1; gap: 8px; }
+.focus-card .break-actions .button { flex: 1; width: auto; min-height: 40px; font-size: 14px; }
+
+/* ---- Assignment steps ---- */
+.steps-toggle { display: block; width: max-content; max-width: 100%; margin-top: 8px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink2); font-size: 12px; cursor: pointer; }
+.steps-toggle:hover { border-color: var(--ink3); color: var(--ink); }
+.data-table tr.steps-row td { border-top: 0; padding-top: 0; }
+.steps-panel { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; min-width: 0; gap: 10px; max-width: 620px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--hover); }
+.steps-hint { color: var(--ink2); font-size: 13px; }
+.step-progress { height: 8px; overflow: hidden; border-radius: 99px; background: var(--line); }
+.step-progress span { display: block; height: 100%; border-radius: inherit; background: var(--success); }
+.step-list { margin: 0; padding: 0; list-style: none; }
+.step-list li { display: flex; align-items: center; gap: 8px; }
+.step-list label { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; padding: 6px 0; color: var(--ink); font-size: 14px; overflow-wrap: anywhere; cursor: pointer; }
+.step-list input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--success); }
+.step-list li.done span { color: var(--ink3); text-decoration: line-through; }
+.step-remove { width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--ink3); font-size: 18px; cursor: pointer; }
+.step-remove:hover { color: var(--danger); }
+.step-form { display: flex; gap: 8px; }
+.step-form input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
+@media (max-width: 720px) {
+  [data-page="assignments"] .data-table, [data-page="assignments"] .data-table tbody { display: block; overflow: visible; }
+  [data-page="assignments"] .data-table thead { display: none; }
+  [data-page="assignments"] .data-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  [data-page="assignments"] .data-table tbody tr td { padding: 0; border: 0; }
+  [data-page="assignments"] .data-table tbody tr { padding: 14px 0; border-top: 1px solid var(--line); }
+  [data-page="assignments"] .data-table td:first-child, [data-page="assignments"] .data-table td[colspan], [data-page="assignments"] .data-table td:last-child { flex: 1 0 100%; min-width: 0; }
+  [data-page="assignments"] .data-table tbody tr.steps-row { padding-top: 0; border-top: 0; }
+  [data-page="assignments"] .data-table .row-actions { justify-content: flex-start; margin-top: 8px; }
+  .steps-panel { padding: 12px; }
+  .step-form { flex-wrap: wrap; }
+  .step-form input { flex-basis: 100%; }
+}
+
+/* Light theme: the secondary button art is dark, so its label is light. */
+:root[data-theme="light"] .button.secondary { background-color: transparent; color: #F4F2FC; }

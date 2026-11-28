@@ -40,6 +40,10 @@
   let timerRunning = false;
   let selectedMinutes = 25;
   let activeFocusAssignment = null;
+  const breakMinutes = 5;
+  let breakEndsAt = 0;
+  let breakTimerId = null;
+  const openSteps = new Set();
 
   function saveState() {
     localStorage.setItem(storageKey, JSON.stringify(state));
@@ -115,16 +119,36 @@
     return { completed, stage, goal, progress, percent: goal ? Math.round(progress / goal * 100) : 100 };
   }
 
+  function isLateNight() {
+    const hour = new Date().getHours();
+    return hour >= 22 || hour < 6;
+  }
+
+  // What Moss does when no short reaction is playing.
+  function companionResting() {
+    if (breakEndsAt) return { motion: "sleep", message: companionName() + " is napping while you take a break." };
+    if (timerRunning) return { motion: "study", message: companionName() + " is keeping you company. Breaks are always okay." };
+    if (isLateNight()) return { motion: "sleep", message: companionName() + " is dozing. It\u2019s late, so be kind to yourself." };
+    return { motion: "idle", message: "Ready when you are." };
+  }
+
+  function restCompanion() {
+    if (companionResetTimer) window.clearTimeout(companionResetTimer);
+    companionResetTimer = null;
+    const resting = companionResting();
+    companionStatus = resting.message;
+    $$("[data-companion-motion]").forEach((node) => { node.dataset.motion = resting.motion; });
+    $$("[data-companion-message]").forEach((node) => { node.textContent = resting.message; });
+  }
+
+  function cheerCompanion(message) {
+    setCompanionMood(message, "cheer", 2600);
+  }
+
   function setCompanionMotion(motion, duration) {
     if (companionResetTimer) window.clearTimeout(companionResetTimer);
     $$("[data-companion-motion]").forEach((node) => { node.dataset.motion = motion; });
-    if (duration > 0) {
-      companionResetTimer = window.setTimeout(() => {
-        $$("[data-companion-motion]").forEach((node) => { node.dataset.motion = "idle"; });
-        companionStatus = "Ready when you are.";
-        $$("[data-companion-message]").forEach((node) => { node.textContent = companionStatus; });
-      }, duration);
-    }
+    companionResetTimer = duration > 0 ? window.setTimeout(restCompanion, duration) : null;
   }
 
   function setCompanionMood(message, motion, duration) {
@@ -169,7 +193,7 @@
       button.dataset.companionBound = "true";
       button.addEventListener("click", () => {
         const greetings = [name + " found a tiny leaf.", name + " is curious about your next idea.", name + " is ready whenever you are."];
-        setCompanionMood(greetings[Math.floor(Math.random() * greetings.length)], "react", 1900);
+        setCompanionMood(greetings[Math.floor(Math.random() * greetings.length)], "cheer", 1900);
       });
     });
     $$("[data-companion-message]").forEach((node) => { node.textContent = companionStatus; });
@@ -194,7 +218,9 @@
   function scheduleCompanionWander() {
     if (companionMotionTimer) window.clearTimeout(companionMotionTimer);
     companionMotionTimer = window.setTimeout(() => {
-      if (!timerRunning && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Also notices when late night starts or ends while the page is open.
+      if (!companionResetTimer) restCompanion();
+      if (companionResting().motion === "idle" && !companionResetTimer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         setCompanionMotion("explore", 2400);
       }
       scheduleCompanionWander();
@@ -315,7 +341,90 @@
     $("#today-list").innerHTML = agenda.length ? agenda.map((event) => `<div class="agenda-row${event.time && event.time < nowTime ? " past" : ""}"><time>${formatTime(event.time)}</time><span><strong>${escapeHTML(event.title)}</strong><small>${escapeHTML(event.type)}</small></span></div>`).join("") : `<div class="empty">No events scheduled today.</div>`;
 
     const upcoming = open.slice().sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
-    $("#next-assignment-list").innerHTML = upcoming.length ? upcoming.map((item) => `<div class="agenda-row"><time${item.date < todayISO() ? ' class="late"' : ""}>${shortDate(item.date)}${item.date < todayISO() ? ", late" : ""}</time><span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.subject)}</small></span></div>`).join("") : `<div class="empty">No open assignments.</div>`;
+    $("#next-assignment-list").innerHTML = upcoming.length ? upcoming.map((item) => `<div class="agenda-row"><time${item.date < todayISO() ? ' class="late"' : ""}>${shortDate(item.date)}${item.date < todayISO() ? ", late" : ""}</time><span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.subject)}${stepSummary(item) ? ` \u00b7 ${stepSummary(item)}` : ""}</small></span></div>`).join("") : `<div class="empty">No open assignments.</div>`;
+  }
+
+  function stepsOf(item) {
+    return Array.isArray(item.steps) ? item.steps : [];
+  }
+
+  function stepSummary(item) {
+    const steps = stepsOf(item);
+    return steps.length ? `${steps.filter((step) => step.done).length} of ${steps.length} steps done` : "";
+  }
+
+  function stepsRow(item) {
+    const steps = stepsOf(item);
+    const done = steps.filter((step) => step.done).length;
+    const id = escapeHTML(item.id);
+    const progress = steps.length ? `<div class="step-progress" role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / steps.length * 100)}%"></span></div>` : "";
+    const hint = !steps.length ? "Start with the smallest thing you can do." : done === steps.length ? "All steps done. Mark the assignment complete when you\u2019re ready." : stepSummary(item);
+    const checklist = steps.map((step) => `<li${step.done ? ' class="done"' : ""}><label><input type="checkbox" data-step-toggle="${escapeHTML(step.id)}" data-id="${id}"${step.done ? " checked" : ""}><span>${escapeHTML(step.title)}</span></label><button type="button" class="step-remove" data-step-remove="${escapeHTML(step.id)}" data-id="${id}" aria-label="Remove step: ${escapeHTML(step.title)}">\u00d7</button></li>`).join("");
+    return `<tr class="steps-row"><td colspan="5"><div class="steps-panel" id="steps-${id}"><p class="steps-hint" role="status">${hint}</p>${progress}<ul class="step-list">${checklist}</ul><form class="step-form" data-id="${id}"><input name="step" maxlength="120" placeholder="Add a small step" aria-label="New step for ${escapeHTML(item.title)}" autocomplete="off" required><button type="submit" class="button secondary">Add step</button></form></div></td></tr>`;
+  }
+
+  function assignmentRow(item) {
+    const expanded = openSteps.has(item.id);
+    const late = !item.done && item.date < todayISO();
+    const label = stepSummary(item) || "Break into steps";
+    return `<tr><td><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.notes || "No notes")}</small><button type="button" class="steps-toggle" data-steps-open="${escapeHTML(item.id)}" aria-expanded="${expanded}">${label} <span aria-hidden="true">${expanded ? "\u25b4" : "\u25be"}</span></button></td><td>${escapeHTML(item.subject)}</td><td class="mono${late ? " late" : ""}">${shortDate(item.date)}</td><td><span class="tag ${item.done ? "done" : late ? "urgent" : ""}">${item.done ? "Completed" : late ? "Overdue" : "Open"}</span></td><td><div class="row-actions"><button type="button" data-action="toggle-assignment" data-id="${item.id}">${item.done ? "Reopen" : "Complete"}</button><button type="button" data-action="delete-assignment" data-id="${item.id}">Delete</button></div></td></tr>${expanded ? stepsRow(item) : ""}`;
+  }
+
+  function focusIn(selector, value, attribute) {
+    $$(selector).find((node) => node.getAttribute(attribute) === value)?.focus();
+  }
+
+  function bindSteps() {
+    const list = $("#assignment-list");
+    if (!list) return;
+    const find = (id) => state.assignments.find((item) => item.id === id);
+    list.addEventListener("click", (event) => {
+      const opener = event.target.closest("[data-steps-open]");
+      if (opener) {
+        const id = opener.dataset.stepsOpen;
+        if (openSteps.has(id)) openSteps.delete(id);
+        else openSteps.add(id);
+        renderAssignments();
+        focusIn("[data-steps-open]", id, "data-steps-open");
+        return;
+      }
+      const remove = event.target.closest("[data-step-remove]");
+      if (!remove) return;
+      const item = find(remove.dataset.id);
+      if (!item) return;
+      item.steps = stepsOf(item).filter((step) => step.id !== remove.dataset.stepRemove);
+      saveState();
+      renderAssignments();
+      $(`#steps-${CSS.escape(item.id)} input[name="step"]`)?.focus();
+    });
+    list.addEventListener("change", (event) => {
+      const box = event.target.closest("[data-step-toggle]");
+      if (!box) return;
+      const item = find(box.dataset.id);
+      const step = item && stepsOf(item).find((entry) => entry.id === box.dataset.stepToggle);
+      if (!step) return;
+      step.done = box.checked;
+      saveState();
+      renderAssignments();
+      focusIn("[data-step-toggle]", step.id, "data-step-toggle");
+      if (step.done) {
+        const all = stepsOf(item).every((entry) => entry.done);
+        cheerCompanion(all ? companionName() + " is so proud. Every step is done!" : companionName() + " cheers for that step!");
+        if (all) showToast("Every step is done. Nicely done.");
+      }
+    });
+    list.addEventListener("submit", (event) => {
+      const form = event.target.closest(".step-form");
+      if (!form) return;
+      event.preventDefault();
+      const item = find(form.dataset.id);
+      const title = form.elements.step.value.trim();
+      if (!item || !title) return;
+      item.steps = [...stepsOf(item), { id: makeId(), title, done: false }];
+      saveState();
+      renderAssignments();
+      $(`#steps-${CSS.escape(item.id)} input[name="step"]`)?.focus();
+    });
   }
 
   function renderAssignments() {
@@ -327,7 +436,7 @@
       const filterMatch = filter === "all" || (filter === "done" ? item.done : !item.done);
       return filterMatch && `${item.title} ${item.subject} ${item.notes || ""}`.toLowerCase().includes(query);
     }).sort((a, b) => a.date.localeCompare(b.date));
-    list.innerHTML = rows.length ? rows.map((item) => `<tr><td><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.notes || "No notes")}</small></td><td>${escapeHTML(item.subject)}</td><td class="mono${!item.done && item.date < todayISO() ? " late" : ""}">${shortDate(item.date)}</td><td><span class="tag ${item.done ? "done" : item.date < todayISO() ? "urgent" : ""}">${item.done ? "Completed" : item.date < todayISO() ? "Overdue" : "Open"}</span></td><td><div class="row-actions"><button type="button" data-action="toggle-assignment" data-id="${item.id}">${item.done ? "Reopen" : "Complete"}</button><button type="button" data-action="delete-assignment" data-id="${item.id}">Delete</button></div></td></tr>`).join("") : `<tr><td colspan="5"><div class="empty">No assignments match this view.</div></td></tr>`;
+    list.innerHTML = rows.length ? rows.map(assignmentRow).join("") : `<tr><td colspan="5"><div class="empty">No assignments match this view.</div></td></tr>`;
   }
 
   function renderCalendar() {
@@ -439,6 +548,75 @@
     if ($("#timer-toggle")) $("#timer-toggle").textContent = timerRunning ? "Pause" : "Start";
   }
 
+  function breakCard() {
+    let card = $("#break-card");
+    const host = $(".focus-card");
+    if (!card && host) {
+      card = document.createElement("div");
+      card.id = "break-card";
+      card.className = "break-card";
+      card.hidden = true;
+      card.innerHTML =
+        '<span class="break-moon" aria-hidden="true"></span>' +
+        '<div class="break-copy"><p class="break-message" role="status"></p><span class="break-clock" aria-hidden="true"></span></div>' +
+        '<div class="break-actions"><button type="button" class="button primary" data-break="start"></button><button type="button" class="button secondary" data-break="close"></button></div>';
+      card.addEventListener("click", (event) => {
+        const choice = event.target.closest("[data-break]")?.dataset.break;
+        if (choice === "start") startBreak();
+        if (choice === "close") { closeBreak(); $("#timer-toggle")?.focus(); }
+      });
+      host.append(card);
+    }
+    return card;
+  }
+
+  function showBreak(message, startLabel, closeLabel) {
+    const card = breakCard();
+    if (!card) return;
+    $(".break-message", card).textContent = message;
+    const start = $('[data-break="start"]', card);
+    start.hidden = !startLabel;
+    start.textContent = startLabel;
+    $('[data-break="close"]', card).textContent = closeLabel;
+    $(".break-clock", card).textContent = "";
+    card.hidden = false;
+  }
+
+  function stopBreakClock() {
+    clearInterval(breakTimerId);
+    breakTimerId = null;
+    breakEndsAt = 0;
+  }
+
+  function closeBreak() {
+    stopBreakClock();
+    const card = $("#break-card");
+    if (card) card.hidden = true;
+    restCompanion();
+  }
+
+  // Uses the finish time, so the break stays accurate in a background tab.
+  function tickBreak() {
+    const left = Math.max(0, Math.ceil((breakEndsAt - Date.now()) / 1000));
+    const clock = $("#break-card .break-clock");
+    if (clock) clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    if (left > 0) return;
+    stopBreakClock();
+    showBreak("Break\u2019s over. Come back whenever you feel ready.", "", "Okay");
+    cheerCompanion(companionName() + " is awake and ready when you are.");
+    showToast("Your break is over.");
+  }
+
+  function startBreak() {
+    stopBreakClock();
+    breakEndsAt = Date.now() + breakMinutes * 60 * 1000;
+    showBreak("Stretch, sip some water or rest your eyes.", "", "End break");
+    breakTimerId = setInterval(tickBreak, 500);
+    tickBreak();
+    restCompanion();
+    $('#break-card [data-break="close"]')?.focus();
+  }
+
   function bindTimer() {
     const toggle = $("#timer-toggle");
     if (!toggle) return;
@@ -451,6 +629,7 @@
         setCompanionMood(companionName() + " is exploring nearby. Your progress is saved.", "explore", 2200);
         return;
       }
+      closeBreak();
       timerRunning = true;
       const selected = $("#focus-context")?.selectedOptions[0];
       activeFocusAssignment = selected?.value ? { id: selected.value, title: selected.dataset.title || "" } : null;
@@ -468,13 +647,14 @@
           renderCompanion();
           const newStage = companionGrowth().stage;
           const petName = companionName();
-          setCompanionMood(newStage > previousStage ? petName + " found a new trail look!" : "That was a lovely study adventure.", "react", 2600);
+          cheerCompanion(newStage > previousStage ? petName + " found a new trail look!" : "That was a lovely study adventure.");
+          showBreak(`Lovely work. How about a ${breakMinutes}-minute break?`, "Start break", "Not now");
           showToast(newStage > previousStage ? petName + " found a new look!" : "Focus session saved. Nicely done.");
         }
         renderTimer();
       }, 1000);
       renderTimer();
-      setCompanionMood(companionName() + " is keeping you company. Breaks are always okay.", "study", 0);
+      restCompanion();
     });
     $$(".preset").forEach((button) => button.addEventListener("click", () => {
       clearInterval(timerId);
@@ -484,7 +664,7 @@
       remainingSeconds = selectedMinutes * 60;
       $$(".preset").forEach((item) => item.classList.toggle("active", item === button));
       renderTimer();
-      setCompanionMood(companionName() + " is ready whenever you are.", "idle", 0);
+      closeBreak();
     }));
   }
 
@@ -521,20 +701,25 @@
       if (!button) return;
       const itemId = button.dataset.id;
       const action = button.dataset.action;
+      let finished = false;
       if (action === "toggle-assignment") {
         const item = state.assignments.find((assignment) => assignment.id === itemId);
-        if (item) item.done = !item.done;
+        if (item) { item.done = !item.done; finished = item.done; }
       }
       if (action === "delete-assignment") state.assignments = state.assignments.filter((item) => item.id !== itemId);
       if (action === "toggle-task") {
         const item = state.tasks.find((task) => task.id === itemId);
-        if (item) item.done = !item.done;
+        if (item) { item.done = !item.done; finished = item.done; }
       }
       if (action === "delete-task") state.tasks = state.tasks.filter((item) => item.id !== itemId);
       if (action === "delete-grade") state.grades = state.grades.filter((item) => item.id !== itemId);
       if (action === "delete-material") state.materials = state.materials.filter((item) => item.id !== itemId);
       saveState();
       renderAll();
+      if (finished) {
+        cheerCompanion(companionName() + " cheers. One more thing done!");
+        showToast(companionName() + " is cheering for you.");
+      }
     });
   }
 
@@ -674,6 +859,7 @@
   bindForms();
   bindDataActions();
   bindRows();
+  bindSteps();
   bindCalendarExport();
   bindTheme();
   bindTimer();
@@ -681,5 +867,6 @@
   updateTime();
   setInterval(updateTime, 1000);
   renderAll();
+  restCompanion();
   scheduleCompanionWander();
 })();
