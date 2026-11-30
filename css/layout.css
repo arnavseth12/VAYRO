@@ -6,9 +6,6 @@ aside>button{display:block;width:100%}
 .row .act{opacity:0;padding:2px 6px}
 .row:hover .act,.row:focus-within .act{opacity:1}
 .row.before{box-shadow:0 -2px 0 var(--accent)}
-.petbox{border-top:1px solid var(--line);margin-top:16px;padding:10px 4px}
-.petbox progress{width:100%;accent-color:var(--accent)}
-.face{font-size:28px;margin-right:6px}
 main{flex:1;overflow:auto;padding:40px 24px 200px}
 .wrap{max-width:var(--width,720px);margin:auto}
 .pop{position:fixed;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0004;padding:6px;z-index:20;max-height:300px;overflow:auto;min-width:240px}

@@ -3,7 +3,7 @@ let monthOffset=0;
 function calendar(m){
   const now=new Date(), first=new Date(now.getFullYear(),now.getMonth()+monthOffset,1);
   const due=dueItems();
-  m.append(plannerTabs(),el('h1',{textContent:'Calendar and classes'}),
+  m.append(plannerTabs(),el('h1',{textContent:'Month'}),
     el('div',{className:'form'},btn('←',()=>{monthOffset--;render()},{title:'Previous month'}),el('strong',{textContent:first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}),btn('→',()=>{monthOffset++;render()},{title:'Next month'}),btn('This month',()=>{monthOffset=0;render()})));
   const grid=el('div',{className:'month'},...DAYS.map(d=>el('div',{className:'head',textContent:d})));
   const days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
@@ -19,7 +19,9 @@ function calendar(m){
     }
     grid.append(cell);
   }
-  m.append(el('div',{className:'scroll'},grid),el('h2',{textContent:'Your classes'}));
+  m.append(el('div',{className:'scroll'},grid));
+  if(!shows('classes'))return;
+  m.append(el('h2',{textContent:'Your classes'}));
   if(state.classes.length){
     const row=(tag,cells)=>el('tr',{},...cells.map(c=>el(tag,{},c)));
     m.append(el('div',{className:'scroll'},el('table',{},row('th',['Class','Schedule','Next due','']),...state.classes.map(c=>{
@@ -27,9 +29,5 @@ function calendar(m){
       return row('td',[btn('🎓 '+c.name,()=>{const p=pages().find(p=>inFolder(p,c.folder));if(p)openPage(p.id)}),`${c.days.map(i=>DAYS[i]).join(', ')} ${c.start}–${c.end}`,next?`${next.block.text||'To-do'} (${niceDate(next.due)})`:'—',btn('×',()=>removeClass(c),{title:'Remove class'})]);
     }))));
   }else m.append(el('p',{className:'muted',textContent:'No classes yet. Add one and its folder and weekly schedule are made for you.'}));
-  m.append(el('h2',{textContent:'Coming up'}));
-  const soon=due.filter(x=>!x.done&&x.due>=dayKey()).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,10);
-  m.append(...soon.map(x=>btn(`${niceDate(x.due)} · ${x.block.text||'To-do'} (${x.page.title||'Untitled'})`,()=>openPage(x.page.id))));
-  if(!soon.length)m.append(el('p',{className:'muted',textContent:'No dated to-dos ahead.'}));
   m.append(el('h2',{textContent:'Add a class'}),classForm(render));
 }

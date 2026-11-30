@@ -1,7 +1,7 @@
 'use strict';
 // Day, week and month are three views of the same tasks and events.
 function plannerTabs(){
-  return el('div',{className:'chips'},...[['day','Day'],['week','Week'],['calendar','Month and classes']].map(([v,t])=>{const b=btn(t,()=>go(v));b.setAttribute('aria-pressed',view.name===v);return b}));
+  return el('div',{className:'chips'},...[['day','Day'],['week','Week'],['calendar','Month']].map(([v,t])=>{const b=btn(t,()=>go(v));b.setAttribute('aria-pressed',view.name===v);return b}));
 }
 let dayShown='';
 function day(m){

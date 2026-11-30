@@ -1,5 +1,6 @@
 'use strict';
 function onboard(step){
+  step=Math.min(Math.max(Math.trunc(step)||0,0),STEPS.length-1);
   $('.overlay')?.remove();
   const w=el('div',{className:'wrap'}), o=el('div',{className:'overlay'},w);
   o.setAttribute('role','dialog');o.setAttribute('aria-label','Setup');
@@ -14,7 +15,8 @@ function onboard(step){
     const last=step===STEPS.length-1;
     w.append(el('div',{className:'nav'},...(step?[btn('← Back',()=>onboard(step-1))]:[]),
       btn(last?'Start writing':'Continue',()=>last?finish():onboard(step+1),{className:'primary'}),
-      ...(last?[]:[btn('Skip this step',()=>{if(STEPS[step].name==='Templates')picked=new Set();onboard(step+1)}),btn('Finish later',later)])));
+      ...(step===0&&!sandbox?[btn('Admin',()=>{o.remove();go('admin')},{className:'muted'})]:[]),
+      ...(last?[]:[btn('Skip this step',()=>onboard(step+1)),btn('Finish later',later)])));
     o.scrollTop=scroll;
   };
   // Closes setup but keeps the "Finish setup" card on Today.
@@ -24,9 +26,9 @@ function onboard(step){
   };
   const finish=()=>{
     const s=state.settings;
-    if(picked)for(const t of TEMPLATES)if(picked.has(t.id)&&!s.installed.includes(t.id))installTemplate(t);
-    picked=null;s.onboarded=true;s.step=0;o.remove();
+    s.onboarded=true;s.step=0;o.remove();
     view={name:'today'};save();render();
+    if(sandbox)toast('Setup finished. Look around, or exit test mode.');
   };
   draw();
 }

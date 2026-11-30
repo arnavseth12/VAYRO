@@ -7,24 +7,22 @@ const routineDone=(r,key)=>r.steps.filter(s=>r.log[key]?.[s.id]).length;
 function toggleRoutineStep(r,step,key=dayKey()){
   const day=r.log[key]||(r.log[key]={});
   if(day[step.id])delete day[step.id];else day[step.id]=true;
-  r.rewardedDays=r.rewardedDays||{};
   save();
-  // One reward per routine per day, when every step is checked.
-  if(key===dayKey()&&routineDone(r,key)===r.steps.length&&!r.rewardedDays[key]){r.rewardedDays[key]=true;reward('todo')}
 }
 const openRoutines=new Set();
 function routineCard(r,{edit=false}={}){
   const key=dayKey(), due=r.days.includes(new Date().getDay()), count=routineDone(r,key);
-  const box=el('details',{className:'soft routine',open:openRoutines.has(r.id)},el('summary',{textContent:`${r.name} · ${due?`${count} of ${r.steps.length} today`:r.days.map(i=>DAYS[i]).join(', ')}`}));
+  const box=el('details',{className:'soft routine',open:openRoutines.has(r.id)},el('summary',{textContent:`${r.name} · ${due?(r.steps.length?`${count} of ${r.steps.length} today`:'add a first step'):r.days.map(i=>DAYS[i]).join(', ')}`}));
   box.ontoggle=()=>box.open?openRoutines.add(r.id):openRoutines.delete(r.id);
   for(const s of r.steps){
     const c=el('input',{type:'checkbox',checked:!!r.log[key]?.[s.id],disabled:!due});
     c.onchange=()=>{toggleRoutineStep(r,s);render()};
     const row=el('div',{className:'task'},el('label',{className:'tasktitle'},c,' '+s.text));
-    if(edit)row.append(btn('×',()=>{r.steps.splice(r.steps.indexOf(s),1);save();render()},{title:'Remove step'}));
+    if(edit)row.append(btn('↑',()=>{const i=r.steps.indexOf(s);if(i>0){r.steps.splice(i-1,0,...r.steps.splice(i,1));save();render()}},{title:'Move step up',disabled:r.steps[0]===s}),
+      btn('✎',()=>{const t=ask('Rename step',s.text);if(t){s.text=t;save();render()}},{title:'Rename step'}),btn('×',()=>{r.steps.splice(r.steps.indexOf(s),1);save();render()},{title:'Remove step'}));
     box.append(row);
   }
-  if(edit)box.append(adder('Add a step to '+r.name,v=>{r.steps.push({id:uid(),text:v});save()}),
+  if(edit)box.append(editor(r,render),adder('Add a step to '+r.name,v=>{r.steps.push({id:uid(),text:v});save()}),
     btn('Delete routine',()=>{const at=state.routines.indexOf(r);state.routines.splice(at,1);save();render();toast('Routine removed',()=>{state.routines.splice(at,0,r);save();render()})}));
   return box;
 }

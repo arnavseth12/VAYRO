@@ -1,6 +1,7 @@
 'use strict';
 function syncPanel(redraw){
   const info=Sync.info, box=el('div');
+  if(sandbox){box.append(el('p',{className:'muted',textContent:'Remote save is paused and locked in test mode.'}));return box}
   if(info.code){
     const code=el('input',{type:'password',value:info.code,readOnly:true});code.setAttribute('aria-label','Sync code');
     box.append(el('p',{className:'muted',textContent:'Server: '+info.url}),code,
@@ -19,14 +20,15 @@ function syncPanel(redraw){
   }
   return box;
 }
+let themesOpen=false;
 function settings(m){
   const s=state.settings;
-  m.append(el('h1',{textContent:'Settings'}),el('h3',{textContent:'Theme'}),themeGrid(render),lookControls(render),
+  m.append(el('h1',{textContent:'Settings'}),el('h3',{textContent:'Customize'}),el('p',{className:'muted',textContent:'Show only what you use. Hiding a section keeps everything in it.'}),sectionPicker(render),
+    el('details',{open:themesOpen,ontoggle(){themesOpen=this.open}},el('summary',{textContent:'Theme and look: '+s.theme}),themeGrid(render),lookControls(render)),
     el('h3',{textContent:'You'}),field('Your name',s.userName,v=>{s.userName=v;save()}),' ',
-    choose('Daily focus target',['30','60','90','120'].map(x=>[x,x+' min']),s.focusTarget,v=>{s.focusTarget=v;save();refreshPet()}),
-    ' ',choose('Offer day wrap-up from',[['16','4 PM'],['18','6 PM'],['20','8 PM'],['22','10 PM']],s.dayEnd,v=>{s.dayEnd=v;save()}),
+    choose('Offer day wrap-up from',[['16','4 PM'],['18','6 PM'],['20','8 PM'],['22','10 PM']],s.dayEnd,v=>{s.dayEnd=v;save()}),
     el('p',{},check('Open straight into my last page',s.straight,v=>{s.straight=v;save()})),
     el('h3',{textContent:'Remote save'}),syncPanel(render),
     el('h3',{textContent:'Backup'}),btn('Export backup (JSON)',exportJSON,{className:'primary'}),' ',btn('Export notes (Markdown)',exportMarkdown),el('p',{},importButton()),
-    btn('Run setup again',()=>onboard(1)));
+    btn('Run setup again',()=>onboard(1)),' ',btn('Admin',()=>go('admin')));
 }

@@ -16,6 +16,8 @@ function areas(m){
   m.append(btn('← All areas',()=>go('areas'),{className:'muted'}),el('h1',{textContent:`${icon} ${name}`}),el('p',{className:'muted',textContent:AREA_HINTS[id]}),
     el('h2',{textContent:'Notes'}),...pages().filter(p=>p.area===id).map(p=>btn(label(p),()=>openPage(p.id),{className:'card'})),
     btn('+ New note',()=>newAreaNote(id),{className:'primary'}));
+  const upcoming=state.goals.filter(g=>g.area===id&&!g.done).flatMap(stepsOf).filter(t=>!t.done&&t.date).sort((a,b)=>a.date.localeCompare(b.date));
+  if(upcoming.length)m.append(el('h2',{textContent:'Planned steps'}),...upcoming.map(t=>el('div',{textContent:`${niceDate(t.date)} · ${t.title}`})));
   const list=state.goals.filter(g=>g.area===id&&!g.done);
   m.append(el('h2',{textContent:'Goals'}),...list.map(goalCard),adder('New goal in '+name,v=>addGoal(v,id)));
 }

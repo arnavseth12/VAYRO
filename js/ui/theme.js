@@ -1,5 +1,6 @@
 'use strict';
 function applyTheme(){
+  testBanner();
   const s=state.settings, t=THEMES.find(x=>x.name===s.theme)||THEMES[0], r=document.documentElement.style;
   for(const k of ['bg','side','text'])r.setProperty('--'+k,t[k]);
   r.setProperty('--accent',s.accent||t.accent);

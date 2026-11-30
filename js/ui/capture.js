@@ -19,7 +19,7 @@ function captureRow(c,redraw=render){
   const chips=el('div',{className:'chips'},btn('Today',()=>sort(dayKey())),btn('Tomorrow',()=>sort(dayKey(addDays(new Date(),1)))),
     el('label',{},'On a date ',datePicker('Date for '+c.text,'',v=>sort(v))),btn('Anytime',()=>sort('')),
     ...(c.kept?[]:[btn('Keep as idea',()=>{c.kept=true;save();redraw()})]),
-    choose('Save as note in',[['-','Choose…'],...areaOptions()],'-',area=>{if(area==='-')return;create('page',null,c.text.slice(0,60),{area,blocks:[block('p',c.text),block()]});removeCapture(c);redraw();toast('Added to your notes')}),
+    !shows('areas')?btn('Make a note',()=>{create('page',null,c.text.slice(0,60),{blocks:[block('p',c.text),block()]});setShow('notes',true);removeCapture(c);redraw();toast('Added to your notes')}):choose('Save as note in',[['-','Choose…'],...areaOptions()],'-',area=>{if(area==='-')return;create('page',null,c.text.slice(0,60),{area,blocks:[block('p',c.text),block()]});setShow('notes',true);removeCapture(c);redraw();toast('Added to your notes')}),
     btn('Delete',()=>{const at=state.inbox.indexOf(c);removeCapture(c);redraw();toast('Deleted',()=>{state.inbox.splice(at,0,c);save();redraw()})}));
   row.append(chips);return row;
 }

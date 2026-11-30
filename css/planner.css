@@ -37,3 +37,10 @@ input[type=checkbox]{accent-color:var(--accent)}
 .routine summary{cursor:pointer;font-weight:600}
 .soft progress{width:100%;accent-color:var(--accent)}
 .soft .more>div{max-width:80vw}
+.login{display:flex;flex-direction:column;gap:8px;max-width:320px}
+.error{color:var(--accent);font-weight:600;margin:0}
+#testbar{position:fixed;bottom:0;left:0;right:0;z-index:25;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;padding:6px 12px;background:var(--text);color:var(--bg);font-size:14px}
+#testbar button{text-decoration:underline}
+#testbar button:hover{background:transparent}
+body:has(#testbar) .overlay{bottom:48px}
+body:has(#testbar) #toast{bottom:60px}

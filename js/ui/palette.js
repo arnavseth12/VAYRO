@@ -10,8 +10,10 @@ function palette(){
   const paint=()=>{list.replaceChildren(...items.map((x,j)=>btn(x[0],()=>pick(x),{className:j===i?'on':''})));list.children[i]?.scrollIntoView({block:'nearest'})};
   const filter=()=>{
     const q=input.value.toLowerCase();i=0;
-    items=[...pages().map(p=>[label(p),()=>openPage(p.id)]),['+ New page',()=>newPage()],['+ New folder',()=>newFolder()],
-      ['Go to Today',()=>go('today')],['Quick capture',quickCapture],['Plan the day',()=>go('day')],['Plan the week',()=>go('week')],['Goals and projects',()=>go('goals')],['Life areas',()=>go('areas')],['Habits',()=>go('habits')],['Weekly reset',()=>go('reset')],['Open calendar',()=>go('calendar')],['Browse templates',()=>go('gallery')],['Start focus session',startFocus],['Export backup',exportJSON],
+    items=[...pages().map(p=>[label(p),()=>openPage(p.id)]),
+      ...(q?[...(shows('goals')?state.goals:[]).map(g=>['🎯 '+g.title,()=>go('goals')]),...allItems().filter(i=>!i.done).map(i=>['☐ '+i.title+(i.date?' · '+niceDate(i.date):''),()=>{if(i.date){dayShown=i.date===dayKey()?'':i.date;go('day')}else go(i.goalId?'goals':'inbox')}])]:[]),
+      ['Admin',()=>go('admin')],['+ New page',()=>newPage()],['+ New folder',()=>newFolder()],
+      ['Go to Today',()=>go('today')],['Quick capture',quickCapture],['Plan the day',()=>go('day')],['Plan the week',()=>go('week')],...(shows('goals')?[['Goals and projects',()=>go('goals')]]:[]),...(shows('areas')?[['Life areas',()=>go('areas')]]:[]),...(shows('habits')?[['Habits',()=>go('habits')]]:[]),...(shows('reset')?[['Weekly reset',()=>go('reset')]]:[]),['Open calendar',()=>go('calendar')],['Community templates',()=>go('community')],['Settings',()=>go('settings')],['Export backup',exportJSON],
       ...THEMES.map(t=>['Theme: '+t.name,()=>{state.settings.theme=t.name;state.settings.accent='';save();render()}])].filter(x=>x[0].toLowerCase().includes(q));
     paint();
   };

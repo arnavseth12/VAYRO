@@ -1,5 +1,5 @@
 // name, group, background, sidebar, text, accent, font (s=sans, r=serif, m=mono)
-const THEMES = `Paper,Clean,#ffffff,#f7f7f5,#2f2e2b,#2563eb,s
+const THEMES = `Paper,Clean,#fffaf2,#f6ecdd,#33281f,#b4492b,s
 Snow,Clean,#fbfdff,#eef3f8,#1f2a37,#3b6ea8,s
 Cream Library,Clean,#faf4e6,#f1e8d3,#3b3024,#8a5a2b,r
 Newsprint,Clean,#f4f2ec,#eae7de,#111111,#222222,r
@@ -23,5 +23,5 @@ Terminal,Study,#050b05,#0b150b,#6cff7a,#b5ffbc,m
 High Contrast,Access,#000000,#000000,#ffffff,#ffe600,s
 Low Blue Light,Access,#f1e2c4,#e7d4af,#3f2e14,#8c4b0f,r
 Easy Read,Access,#fbf7ec,#f1ebda,#222222,#1d5f99,e`.split('\n').map(l=>{const [name,group,bg,side,text,accent,font]=l.split(',');return {name,group,bg,side,text,accent,font}});
-const FONTS={s:'system-ui,sans-serif',r:'Georgia,serif',m:'ui-monospace,Menlo,monospace',e:'OpenDyslexic,Verdana,sans-serif'};
+const FONTS={s:"ui-rounded,'SF Pro Rounded','Nunito',system-ui,sans-serif",r:'Georgia,serif',m:'ui-monospace,Menlo,monospace',e:'OpenDyslexic,Verdana,sans-serif'};
 const ACCENTS=['#2563eb','#0d9488','#16a34a','#65a30d','#ca8a04','#ea580c','#dc2626','#db2777','#c026d3','#7c3aed','#4f46e5','#64748b'];

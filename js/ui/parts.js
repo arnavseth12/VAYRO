@@ -7,6 +7,8 @@ function toast(message,undo){
   if(undo)box.append(btn('Undo',()=>{box.remove();undo()}));
   document.body.append(box);setTimeout(()=>box.remove(),6000);
 }
+// Returns trimmed text, or '' if cancelled or left empty.
+const ask=(question,value='')=>(prompt(question,value)||'').trim();
 // A text box that adds on Enter or the button.
 function adder(placeholder,onAdd,{redraw=true}={}){
   const input=field(placeholder,'',()=>{});
@@ -31,6 +33,7 @@ function taskRow(i,{star=true,redraw=render,showTime=false,goal=true}={}){
   if(i.page)row.append(btn('📄',()=>openPage(i.page.id),{title:'Open note: '+(i.page.title||'Untitled')}));
   if(star&&!i.done){const s=btn(i.top?'★':'☆',()=>toggleTop(i),{title:i.top?'Remove from top tasks':'Make a top task'});s.className='star';row.append(s)}
   const menu=el('details',{className:'more'},el('summary',{textContent:'⋯',title:'More'}),el('div',{},
+    btn('Rename',()=>{const t=ask('Rename task',i.title);if(t){if(i.task)i.task.title=t;else i.block.text=t;changed(i);redraw()}}),
     btn('Today',()=>{setDate(i,dayKey());redraw()}),btn('Tomorrow',()=>{setDate(i,dayKey(addDays(new Date(),1)));redraw()}),
     datePicker('Pick a date',i.date,v=>{setDate(i,v);redraw()}),
     ...timeControl(i,redraw),
@@ -59,7 +62,7 @@ function rollover(items,title,wrap=false){
 function eventRow(e){
   const row=el('div',{className:'ev'},el('span',{className:'muted',textContent:e.time?clock(e.time)+(e.end?' – '+clock(e.end):''):'All day'}),el('span',{textContent:e.title}));
   row.style.borderColor=e.color||'var(--accent)';
-  if(e.event)row.append(btn('×',()=>{const at=state.events.indexOf(e.event);state.events.splice(at,1);save();render();toast('Event removed',()=>{state.events.splice(at,0,e.event);save();render()})},{title:'Remove event'}));
+  if(e.event)row.append(btn('✎',()=>{const t=ask('Rename event',e.title);if(t){e.event.title=t;save();render()}},{title:'Rename event'}),btn('×',()=>{const at=state.events.indexOf(e.event);state.events.splice(at,1);save();render();toast('Event removed',()=>{state.events.splice(at,0,e.event);save();render()})},{title:'Remove event'}));
   return row;
 }
 function eventForm(date){

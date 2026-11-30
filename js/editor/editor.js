@@ -16,10 +16,10 @@ function drawBlocks(n){
     if(b.type==='bullet')row.append(el('span',{className:'mark',textContent:'•'}));
     if(b.type==='numlist')row.append(el('span',{className:'mark',textContent:num+'.'}));
     if(b.type==='callout')row.append(el('span',{textContent:'💡'}));
-    if(b.type==='todo'){const c=el('input',{type:'checkbox',checked:!!b.done});c.style.marginTop='7px';c.setAttribute('aria-label','Done');c.onchange=()=>{b.done=c.checked;b.doneAt=b.done?dayKey():'';row.classList.toggle('done',b.done);touch(n);if(b.done&&!b.rewarded&&b.text.trim()){b.rewarded=true;reward('todo')}};row.append(c)}
+    if(b.type==='todo'){const c=el('input',{type:'checkbox',checked:!!b.done});c.style.marginTop='7px';c.setAttribute('aria-label','Done');c.onchange=()=>{b.done=c.checked;b.doneAt=b.done?dayKey():'';row.classList.toggle('done',b.done);touch(n)};row.append(c)}
     const t=el('div',{className:'text',textContent:b.text});
     t.setAttribute('contenteditable','true');t.setAttribute('role','textbox');t.setAttribute('aria-label',b.type+' block');t.dataset.id=b.id;
-    t.oninput=()=>{b.text=t.innerText.replace(/\n$/,'');n.cursor={id:b.id,pos:caret(t)};touch(n);countWords(n);slash(n,b,t);drawLinks(n)};
+    t.oninput=()=>{b.text=t.innerText.replace(/\n$/,'');n.cursor={id:b.id,pos:caret(t)};touch(n);slash(n,b,t);drawLinks(n)};
     t.onkeydown=e=>keys(e,n,b,t);
     t.onkeyup=t.onmouseup=()=>{n.cursor={id:b.id,pos:caret(t)};persist()};
     t.onpaste=e=>{e.preventDefault();insert(e.clipboardData.getData('text/plain').replace(/\r/g,''))};

@@ -28,7 +28,6 @@ const anytime=()=>state.tasks.filter(t=>!t.date&&!t.done&&!t.goalId).map(taskIte
 function setDone(i,done){
   const s=source(i);s.done=done;s.doneAt=done?dayKey():'';
   changed(i);
-  if(done&&!s.rewarded){s.rewarded=true;reward('todo')}
 }
 function toggleTop(i){
   if(!i.top&&i.date&&topCount(i.date,i.id)>=MAX_TOP)return toast(`Keep it calm: ${MAX_TOP} top tasks a day. Unstar one first.`);
@@ -70,9 +69,7 @@ function addHabit(name,days=[0,1,2,3,4,5,6]){state.habits.push({id:uid(),name:na
 const habitsOn=d=>state.habits.filter(h=>h.days.includes(d.getDay()));
 function toggleHabit(h,key=dayKey()){
   if(h.log[key])delete h.log[key];else h.log[key]=true;
-  h.rewardedDays=h.rewardedDays||{};
   save();
-  if(h.log[key]&&key===dayKey()&&!h.rewardedDays[key]){h.rewardedDays[key]=true;reward('todo')}
 }
 // Scheduled days in a week, and how many were checked off. No streaks to break.
 function habitWeek(h,start){

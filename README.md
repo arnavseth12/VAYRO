@@ -1,105 +1,39 @@
-# VAYRO
+# Vayro
 
-![Vayro Homepage](VAYRO-HOMEPAGE.png)
+A calm daily planner: Today, day and week planner, quick capture, habits and routines, goals, life areas and weekly reset. It starts simple; switch on notes, goals, life areas or classes in Settings > Customize. Pick templates on the Community page.
 
-**Your thoughts, organized in one calm workspace.**
+## Run it
+- Quickest: double-click `index.html`.
+- With remote save: install Node.js, run `node server/server.js` in this folder, open http://127.0.0.1:3000,
+  then Settings > Remote save > Turn on remote save.
 
-VAYRO is a lightweight, browser-based workspace for writing, organizing notes, and keeping information structured. Create pages and folders, build content with a flexible block editor, connect related pages, and customize the workspace to match your preferences.
+## Admin and test mode
+Open **Settings > Admin** (or open `index.html#admin`) and create a login. There is no default password.
+Test mode lets you try onboarding, any setup step or sample data without saving or syncing anything.
+The login is stored only in this browser and is not real security: it does not protect or encrypt your data.
 
-VAYRO runs entirely in your browser. It has no account requirement, backend, external dependencies, or package installation. Your workspace is saved locally on your device.
+## Remote save
+Notes save in the browser first, then copy to the server about 2 seconds later.
+There are no accounts yet; a random sync code identifies your workspace. Treat it like a password.
 
-## Features
+By default the server only accepts connections from the same computer. To reach it from other devices,
+host it somewhere with HTTPS and a disk that persists, and set `HOST=0.0.0.0`.
+Never send the sync code over plain http across a network. Data is stored unencrypted in `server/data/`.
 
-- **Minimal home page** - Pick up where you left off and quickly access your five most recently updated pages.
-- **Pages and folders** - Create pages, organize them into folders, and build a nested workspace.
-- **Block editor** - Write and organize content using text, headings, lists, to-do items, quotes, callouts, code blocks, and dividers.
-- **Slash commands** - Type `/` in the editor to insert blocks and access formatting options.
-- **Keyboard shortcuts** - Use shortcuts such as `-`, `1.`, `[]`, `#`, `##`, `###`, and `>` to quickly create common block types.
-- **Page links** - Link pages by typing `[[Page name]]`; VAYRO can open existing pages or create a new linked page.
-- **Backlinks** - See other pages that link to the page you're currently viewing.
-- **Search and quick actions** - Use `Ctrl + K` or `⌘ + K` to search for pages, create pages or folders, return home, export a backup, and switch themes.
-- **Favorites** - Mark important pages for quick access from the sidebar.
-- **Drag-and-drop organization** - Move pages and folders within the sidebar, including back to the top level.
-- **Custom themes** - Choose from a collection of light, dark, study, and accessibility-focused themes.
-- **Typography options** - Switch between sans-serif, serif, monospace, and accessibility-oriented fonts through the available themes.
-- **Local backups** - Export your workspace as JSON and import a previous backup.
-- **Markdown export** - Export your pages and their content as a Markdown file.
+Settings: `PORT`, `HOST`, `VAYRO_DATA`, `VAYRO_MAX_WORKSPACES` (default 5; anyone who can reach the
+server can create a workspace until the limit is reached). This is a personal-use server, not ready for public sign-ups.
 
-## Screenshots
+When accounts are added: replace the sync code in `script.js` (`request`) and `server/server.js` (`api`).
 
-The homepage screenshot above shows the current VAYRO interface. Additional screenshots will be added as the workspace develops.
-
-## Getting started
-
-VAYRO runs directly in the browser. No package installation, build step, or external dependencies are required.
-
-### Option 1: Open locally
-
-Clone the repository:
-
-```bash
-git clone https://github.com/arnavseth12/VAYRO.git
-cd VAYRO
-```
-
-Open `index.html` in your browser. Make sure the files are kept in the paths referenced by the HTML:
-
-- `css/styles.css`
-- `js/scripts.js`
-
-On Windows, you can use `start index.html`. On Linux, use `xdg-open index.html`.
-
-### Option 2: Run a local server
-
-You can also serve the project directory with any simple local HTTP server. For example, if you have Python installed:
-
-```bash
-python -m http.server 3000
-```
-
-Then visit [http://localhost:3000](http://localhost:3000).
-
-## How data is stored
-
-VAYRO stores workspace content and preferences in your browser using `localStorage`. Pages, folders, editor blocks, favorites, theme preferences, and other workspace settings remain on the current browser and device.
-
-The app does not send your workspace data to a server or sync it between devices. Clearing the browser's site data can remove your locally saved VAYRO workspace.
-
-Use **Settings > Data and backup** to export your workspace as a JSON backup or import an existing one. You can also export your pages as Markdown.
-
-## Project structure
-
-```text
-index.html       Main application entry point
-css/
-  styles.css     Application layout, editor, and responsive styling
-js/
-  scripts.js     Workspace logic, page management, editor, themes, and local storage
-VAYRO-HOMEPAGE.png Homepage screenshot
-README.md        Project documentation
-LICENSE          Project license
-.gitattributes   Git text-file settings
-```
-
-## Built with
-
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Browser Local Storage API
-
-VAYRO is designed to stay lightweight, with no frameworks, package installation, or backend required.
-
-## Roadmap
-
-- Refine the page editor and writing experience
-- Improve organization and navigation as the workspace grows
-- Add more useful workspace customization options
-- Expand import and export capabilities
-- Add additional interface screenshots as development progresses
-
-## Contributing
-
-Contributions are welcome. Please open an issue to suggest a feature or report a problem before starting significant work.
-
-If you find VAYRO useful, consider giving the repository a star.
+## Folders
+- `script.js` remote saving
+- `css/` styles
+- `js/core/` data and helpers
+- `js/admin/` local admin login and test mode
+- `js/data/` themes and templates (add a template here)
+- `js/editor/` block editor and slash commands
+- `js/features/` planner, sections, goals, routines, classes, backup
+- `js/views/` screens (today, inbox, week, habits, reset...)
+- `js/ui/` theme, sidebar, search
+- `js/onboarding/` setup steps
+- `server/` sync server

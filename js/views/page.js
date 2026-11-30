@@ -12,7 +12,8 @@ function page(m){
   title.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();focusBlock(n.blocks[0].id)}};
   const area=choose('Area',areaOptions(),n.area||'',v=>{n.area=v;touch(n)});area.className='muted';
   const links=el('div',{id:'links'});
-  m.append(area,icon,title,el('div',{id:'body'}),links);
+  if(shows('areas'))m.append(area);
+  m.append(icon,title,el('div',{id:'body'}),links);
   drawBlocks(n);drawLinks(n);
   const c=n.cursor;if(c&&n.blocks.some(b=>b.id===c.id))focusBlock(c.id,c.pos);
 }
