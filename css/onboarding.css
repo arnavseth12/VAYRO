@@ -1,0 +1,14 @@
+.overlay{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:32px 20px;z-index:10}
+.progress{height:6px;border-radius:3px;background:var(--hover);margin-bottom:24px}
+.progress div{height:100%;border-radius:3px;background:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:16px 0}
+.swatch{border:2px solid var(--line);padding:10px}
+.swatch[aria-pressed=true]{outline:3px solid var(--accent)}
+.mock{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--side)}
+.egg{font-size:90px;display:block;margin:10px auto;text-align:center}
+.egg.wobble{animation:wobble .5s ease-in-out 2}
+@keyframes wobble{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){.egg.wobble{animation:none}}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;margin:12px 0}
+.week>div{border:1px solid var(--line);border-radius:6px;padding:4px;min-height:60px;overflow:hidden}
+.nav{display:flex;gap:8px;margin-top:24px}
