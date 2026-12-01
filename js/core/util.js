@@ -1,4 +1,5 @@
 'use strict';
+const APP_VERSION='2.0';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 function el(tag,props={},...children){const e=Object.assign(document.createElement(tag),props);e.append(...children);return e}

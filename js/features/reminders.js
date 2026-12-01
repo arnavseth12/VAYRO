@@ -1,5 +1,5 @@
 'use strict';
-// In-app reminders for timed tasks. They only appear while Vayro is open.
+// In-app reminders for timed tasks. They only appear while Luma is open.
 const reminded=new Set();
 let shownDay=dayKey(), lastMinute='';
 function checkReminders(){
@@ -12,5 +12,5 @@ function checkReminders(){
   const due=itemsOn(key).filter(i=>!i.done&&i.time===minute&&!reminded.has(i.id+key+minute));
   if(!due.length)return;
   due.forEach(i=>reminded.add(i.id+key+minute));
-  toast('⏰ '+due.map(i=>i.title).join(', '));
+  toast('Reminder: '+due.map(i=>i.title).join(', '));
 }

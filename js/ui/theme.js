@@ -29,5 +29,5 @@ function lookControls(redraw){
     choose('Font',[['','Theme default'],['s','Sans'],['r','Serif'],['m','Mono']],state.settings.font,v=>set('font',v)),
     choose('Text size',[['15px','Small'],['16px','Medium'],['18px','Large']],state.settings.size,v=>set('size',v)),
     choose('Page width',[['720px','Narrow'],['1040px','Wide']],state.settings.width,v=>set('width',v)),
-    btn('🎲 Surprise me',()=>{state.settings.theme=THEMES[Math.floor(Math.random()*THEMES.length)].name;set('accent',ACCENTS[Math.floor(Math.random()*ACCENTS.length)])}));
+    ibtn('shuffle','Surprise me',()=>{state.settings.theme=THEMES[Math.floor(Math.random()*THEMES.length)].name;set('accent',ACCENTS[Math.floor(Math.random()*ACCENTS.length)])}));
 }

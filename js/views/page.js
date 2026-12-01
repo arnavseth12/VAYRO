@@ -1,10 +1,10 @@
 'use strict';
-const ICONS=['📄','📝','📚','🔬','🧪','🎯','🗓️','✅','📊','🌱','🧩','🎒','💡','⭐','🎨','🧠'];
+const ICONS=['file','note','book','flask','target','calendar','check','chart','leaf','grid','bag','bulb','star','work'];
 function page(m){
   const n=get(view.id);if(!n){view={name:'today'};return today_(m)}
   const parent=get(n.parent);
   if(parent)m.append(btn('← '+(parent.title||'Untitled'),()=>parent.type==='page'?openPage(parent.id):go('today'),{className:'muted'}));
-  const icon=choose('Icon',ICONS.map(i=>[i,i]),n.icon||'📄',v=>{n.icon=v;touch(n);renderSide()});
+  const icon=choose('Icon',ICONS.map(i=>[i,i[0].toUpperCase()+i.slice(1)]),nodeIcon(n),v=>{n.icon=v;touch(n);render()});
   icon.className='muted';
   const title=el('input',{id:'title',value:n.title,placeholder:'Untitled'});
   title.setAttribute('aria-label','Page title');

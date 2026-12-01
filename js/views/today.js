@@ -7,13 +7,14 @@ function timeline(d,items=itemsOn(dayKey(d))){
     ...items.filter(i=>i.time).map(i=>({time:i.time,row:()=>taskRow(i,{showTime:true})}))]
     .sort((a,b)=>a.time.localeCompare(b.time));
 }
-const section=(title,...children)=>el('section',{className:'today-block'},el('h2',{textContent:title}),...children);
+const SECTION_ICONS={'Your top 3':'star','Coming up':'clock','Also today':'check','Daily habits':'repeat'};
+const section=(title,...children)=>el('section',{className:'today-block'},el('h2',{},icon(SECTION_ICONS[title]),title),...children);
 const hint=text=>el('p',{className:'muted',textContent:text});
 // The header's sun travels from 6 AM to 10 PM.
 function dayArc(now){
   const part=Math.min(1,Math.max(0,(now.getHours()+now.getMinutes()/60-6)/16));
   const sun=el('span',{className:'sun'+(now.getHours()>=19||now.getHours()<6?' moon':'')});
-  sun.style.left=part*100+'%';sun.style.bottom=Math.sin(part*Math.PI)*34+'px';
+  sun.style.left=6+part*88+'%';sun.style.bottom=Math.sin(part*Math.PI)*28+8+'px';
   const arc=el('div',{className:'arc'},sun);arc.setAttribute('aria-hidden','true');return arc;
 }
 
@@ -43,6 +44,8 @@ function today_(m){
     else if(!state.habits.length&&!state.routines.length)m.append(btn('+ Add a daily habit',()=>go('habits'),{className:'nudge'}));
   }
   m.append(btn('+ Quick capture',quickCapture,{className:'capturebar'}));
+  const wrote=state.entries.some(e=>e.date===key);
+  m.append(btn(wrote?'Today\'s page is saved. View gallery →':state.draft?'Finish your daily page →':'Write about today on the typewriter →',()=>go(wrote&&!state.draft?'journal':'typewriter'),{className:'nudge'}));
 
   const old=leftovers();
   if(old.length)m.append(rollover(old,'From earlier'));

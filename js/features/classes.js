@@ -5,7 +5,7 @@ const blankClass=()=>({name:'',days:[],start:'09:00',end:'10:00',location:'',ins
 // One class creates its folder and starter pages.
 function addClass(c){
   state.settings.show.classes=true;state.settings.show.notes=true;
-  const folder=create('folder',null,c.name,{icon:'🎓'});
+  const folder=create('folder',null,c.name,{icon:'work'});
   create('page',folder.id,c.name+' notes');
   create('page',folder.id,c.name+' assignments',{blocks:[block('callout','Pick a date next to a to-do and it appears in your calendar.'),block('todo')]});
   create('page',folder.id,c.name+' syllabus',{blocks:[block('h2','Key dates'),block('todo'),block('h2','Grading'),block('bullet')]});

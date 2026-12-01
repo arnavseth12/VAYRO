@@ -1,7 +1,7 @@
 'use strict';
-const AREAS=[['home','🏠','Home'],['work','🎓','School / Work'],['health','💚','Health'],['money','💰','Money'],['people','👥','People']];
+const AREAS=[['home','home','Home'],['work','work','School / Work'],['health','heart','Health'],['money','coin','Money'],['people','people','People']];
 const areaInfo=id=>AREAS.find(a=>a[0]===id);
-const areaOptions=()=>[['','No area'],...AREAS.map(([id,icon,name])=>[id,icon+' '+name])];
+const areaOptions=()=>[['','No area'],...AREAS.map(([id,,name])=>[id,name])];
 
 // A goal's steps are ordinary tasks, so a step with a date shows up in the planner.
 const stepsOf=g=>state.tasks.filter(t=>t.goalId===g.id);

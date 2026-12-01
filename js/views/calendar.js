@@ -14,8 +14,8 @@ function calendar(m){
       cell.append(String(d.getDate()),
         ...state.classes.filter(c=>meetsOn(c,d)).map(c=>{const e=el('span',{className:'event',textContent:c.name,title:`${c.name} ${c.start}–${c.end}`});e.style.borderColor=c.color;return e}),
         ...state.events.filter(v=>v.date===dayKey(d)).map(v=>el('span',{className:'event',textContent:v.title,title:v.title})),
-        ...state.tasks.filter(t=>t.date===dayKey(d)).map(t=>el('span',{className:'event',textContent:(t.done?'✓ ':'')+t.title,title:t.title})),
-        ...due.filter(x=>x.due===dayKey(d)).map(x=>btn((x.done?'✓ ':'📌 ')+(x.block.text||'To-do'),()=>openPage(x.page.id),{className:'event',title:x.block.text})));
+        ...state.tasks.filter(t=>t.date===dayKey(d)).map(t=>el('span',{className:'event',textContent:(t.done?'Done: ':'')+t.title,title:t.title})),
+        ...due.filter(x=>x.due===dayKey(d)).map(x=>btn((x.done?'Done: ':'')+(x.block.text||'To-do'),()=>openPage(x.page.id),{className:'event',title:x.block.text})));
     }
     grid.append(cell);
   }
@@ -26,7 +26,7 @@ function calendar(m){
     const row=(tag,cells)=>el('tr',{},...cells.map(c=>el(tag,{},c)));
     m.append(el('div',{className:'scroll'},el('table',{},row('th',['Class','Schedule','Next due','']),...state.classes.map(c=>{
       const next=due.filter(x=>!x.done&&x.due>=dayKey()&&inFolder(x.page,c.folder)).sort((a,b)=>a.due.localeCompare(b.due))[0];
-      return row('td',[btn('🎓 '+c.name,()=>{const p=pages().find(p=>inFolder(p,c.folder));if(p)openPage(p.id)}),`${c.days.map(i=>DAYS[i]).join(', ')} ${c.start}–${c.end}`,next?`${next.block.text||'To-do'} (${niceDate(next.due)})`:'—',btn('×',()=>removeClass(c),{title:'Remove class'})]);
+      return row('td',[ibtn('work',c.name,()=>{const p=pages().find(p=>inFolder(p,c.folder));if(p)openPage(p.id)}),`${c.days.map(i=>DAYS[i]).join(', ')} ${c.start}–${c.end}`,next?`${next.block.text||'To-do'} (${niceDate(next.due)})`:'—',iconBtn('close','Remove class',()=>removeClass(c))]);
     }))));
   }else m.append(el('p',{className:'muted',textContent:'No classes yet. Add one and its folder and weekly schedule are made for you.'}));
   m.append(el('h2',{textContent:'Add a class'}),classForm(render));

@@ -24,11 +24,11 @@ function habits(m){
     const count=habitWeek(h,start);
     const dots=el('div',{className:'dots'},...[0,1,2,3,4,5,6].map(i=>{
       const d=addDays(start,i), key=dayKey(d), planned=h.days.includes(d.getDay());
-      const b=btn(DAYS[d.getDay()]+(h.log[key]?' ✓':''),()=>{toggleHabit(h,key);render()},{disabled:key>dayKey()||(!planned&&!h.log[key])});
+      const b=btn(DAYS[d.getDay()]+'',()=>{toggleHabit(h,key);render()},{disabled:key>dayKey()||(!planned&&!h.log[key])});
       b.setAttribute('aria-pressed',!!h.log[key]);b.setAttribute('aria-label',`${h.name}, ${niceDate(key)}`);return b;
     }));
     m.append(el('section',{className:'soft'},el('div',{className:'task'},el('strong',{className:'tasktitle',textContent:h.name}),el('span',{className:'muted',textContent:`${count.done} of ${count.planned} this week`}),
-      btn('×',()=>{const at=state.habits.indexOf(h);state.habits.splice(at,1);save();render();toast('Habit removed',()=>{state.habits.splice(at,0,h);save();render()})},{title:'Remove habit'})),dots,editor(h,render)));
+      iconBtn('close','Remove habit',()=>{const at=state.habits.indexOf(h);state.habits.splice(at,1);save();render();toast('Habit removed',()=>{state.habits.splice(at,0,h);save();render()})})),dots,editor(h,render)));
   }
   if(state.routines.length)m.append(el('h2',{textContent:'Routines'}),...state.routines.map(r=>routineCard(r,{edit:true})));
   let routineDays=[0,1,2,3,4,5,6];

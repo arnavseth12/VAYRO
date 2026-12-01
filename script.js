@@ -1,5 +1,5 @@
 'use strict';
-// Remote saving. The browser copy is always saved first; this mirrors it to your Vayro server.
+// Remote saving. The browser copy is always saved first; this mirrors it to your Luma server.
 // There are no accounts yet: a long random "sync code" identifies your workspace.
 // When accounts arrive, replace the code in request() with the signed-in session.
 const Sync=(()=>{
@@ -23,13 +23,13 @@ const Sync=(()=>{
 
   function adopt(remote){
     if(sandbox)throw new Error('Paused in test mode');
-    if(!valid(remote.data))throw new Error('The server copy is not a Vayro workspace');
+    if(!valid(remote.data))throw new Error('The server copy is not a Luma workspace');
     replaceState(remote.data);meta.rev=remote.rev;meta.dirty=false;keep();render();
     if(state.settings.onboarded)document.querySelector('.overlay')?.remove();
   }
 
   // True only when there is nothing here that loading the server copy could lose.
-  const isEmpty=()=>['nodes',...LISTS].every(k=>!state[k].length)&&!Object.keys(state.weeks).length;
+  const isEmpty=()=>['nodes',...LISTS].every(k=>!state[k].length)&&!Object.keys(state.weeks).length&&!state.draft;
 
   // Both sides changed. Never overwrite silently.
   async function conflict(remote){
@@ -43,7 +43,7 @@ const Sync=(()=>{
     if(sandbox)throw new Error('Paused in test mode');
     const sent=edits, res=await request('PUT',{baseRev:meta.rev,data:state});
     if(res.status===409)return conflict(res);
-    if(res.status===404)throw new Error('No Vayro server found at that address');
+    if(res.status===404)throw new Error('No Luma server found at that address');
     meta.rev=res.rev;meta.dirty=edits!==sent;keep();say('Saved at '+new Date().toLocaleTimeString());
   }
 
@@ -52,7 +52,7 @@ const Sync=(()=>{
     busy=true;say('Saving…');
     try{
       const remote=await request('GET');
-      if(remote.status===404){if(remote.error!=='empty')throw new Error('No Vayro server found at that address');meta.rev=0;await push()}
+      if(remote.status===404){if(remote.error!=='empty')throw new Error('No Luma server found at that address');meta.rev=0;await push()}
       else if(remote.rev!==meta.rev){
         if(!meta.dirty&&meta.rev>0||isEmpty()){adopt(remote);say('Loaded latest copy')}
         else await conflict(remote);

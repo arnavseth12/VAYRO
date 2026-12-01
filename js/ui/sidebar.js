@@ -31,12 +31,12 @@ function chevron(open,onclick,name){
 }
 function treeRow(n,depth){
   const isFolder=n.type==='folder', foldable=isFolder||kids(n.id).length>0;
-  const name=btn(label(n),()=>isFolder?toggleOpen(n):openPage(n.id),{className:'name'});
+  const name=ibtn(nodeIcon(n),label(n),()=>isFolder?toggleOpen(n):openPage(n.id),{className:'name'});
   const row=el('div',{className:'row'+(view.id===n.id?' on':''),draggable:true},
     foldable?chevron(!n.closed,()=>toggleOpen(n),n.title||'Untitled'):el('span',{className:'chev spacer'}),name,
-    btn('+',()=>{n.closed=false;newPage(n.id)},{className:'act',title:'Add page inside'}),
-    ...(isFolder?[btn('✎',()=>{const t=ask('Rename folder',n.title);if(t){n.title=t;save();render()}},{className:'act',title:'Rename folder'})]:[btn(n.fav?'★':'☆',()=>{n.fav=!n.fav;save();render()},{className:'act',title:'Favorite'})]),
-    btn('×',()=>remove(n),{className:'act',title:'Delete'}));
+    iconBtn('plus','Add page inside',()=>{n.closed=false;newPage(n.id)},{className:'act'}),
+    ...(isFolder?[iconBtn('edit','Rename folder',()=>{const t=ask('Rename folder',n.title);if(t){n.title=t;save();render()}},{className:'act'})]:[iconBtn('star',n.fav?'Remove favorite':'Favorite',()=>{n.fav=!n.fav;save();render()},{className:'act'+(n.fav?' filled':'')})]),
+    iconBtn('close','Delete',()=>remove(n),{className:'act'}));
   row.style.paddingLeft=depth*14+'px';
   // Drop on the top edge to reorder, anywhere else to move inside.
   const top=e=>e.clientY-row.getBoundingClientRect().top<row.offsetHeight*.3;
@@ -54,18 +54,18 @@ function group(key,text,onName,active){
 }
 
 function renderSide(){
-  const nav=(text,name,icon,also=[])=>{const b=btn('',()=>go(name),{className:'navlink'+([name,...also].includes(view.name)?' on':'')});b.append(el('i',{className:'ico ico-'+icon}),text);return b};
+  const nav=(text,name,glyph,also=[])=>ibtn(glyph,text,()=>go(name),{className:'navlink'+([name,...also].includes(view.name)?' on':'')});
   const s=$('#side'), waiting=unsorted().length;
-  s.replaceChildren(el('div',{className:'brand',textContent:'vayro'}),
-    btn('Capture a thought',quickCapture,{className:'primary capture-main',title:'Quick capture (press C)'}),
-    nav('Today','today','sun'),nav('Week','week','week',['day','calendar']),nav(waiting?`Inbox (${waiting})`:'Inbox','inbox','inbox'),
-    ...(shows('habits')?[nav('Habits','habits','habit')]:[]),
-    ...(shows('goals')?[nav('Goals','goals','goal')]:[]),
+  s.replaceChildren(el('div',{className:'brand',textContent:'luma'}),
+    ibtn('plus','Capture a thought',quickCapture,{className:'primary capture-main',title:'Quick capture (press C)'}),
+    nav('Today','today','sun'),nav('Daily page','typewriter','typewriter',['journal']),nav('Week','week','calendar',['day','calendar']),nav(waiting?`Inbox (${waiting})`:'Inbox','inbox','inbox'),
+    ...(shows('habits')?[nav('Habits','habits','repeat')]:[]),
+    ...(shows('goals')?[nav('Goals','goals','target')]:[]),
     ...(shows('reset')?[nav('Weekly reset','reset','moon')]:[]),
     nav('Community','community','people'));
   if(shows('areas')){
     s.append(group('areas','Life areas',()=>go('areas'),view.name==='areas'&&!view.area));
-    if(state.settings.open.areas)s.append(el('div',{className:'sub'},...AREAS.map(([id,icon,name])=>btn(icon+' '+name,()=>{view={name:'areas',area:id};render()},{className:'navlink'+(view.name==='areas'&&view.area===id?' on':'')}))));
+    if(state.settings.open.areas)s.append(el('div',{className:'sub'},...AREAS.map(([id,glyph,name])=>ibtn(glyph,name,()=>{view={name:'areas',area:id};render()},{className:'navlink'+(view.name==='areas'&&view.area===id?' on':'')}))));
   }
   if(shows('notes')){
     const head=group('notes','Notes');
@@ -74,12 +74,13 @@ function renderSide(){
     s.append(head);
     if(state.settings.open.notes){
       const favs=state.nodes.filter(n=>n.fav&&n.type==='page');
-      if(favs.length)s.append(el('div',{className:'label',textContent:'Favorites'}),...favs.map(n=>btn(label(n),()=>openPage(n.id),{className:'navlink'})),el('div',{className:'label',textContent:'All notes'}));
+      if(favs.length)s.append(el('div',{className:'label',textContent:'Favorites'}),...favs.map(n=>ibtn(nodeIcon(n),label(n),()=>openPage(n.id),{className:'navlink'})),el('div',{className:'label',textContent:'All notes'}));
       const seen=new Set();
       (function walk(parent,depth){for(const n of kids(parent)){if(seen.has(n.id))continue;seen.add(n.id);s.append(treeRow(n,depth));if(!n.closed)walk(n.id,depth+1)}})(null,0);
-      s.append(el('div',{className:'addrow'},btn('+ Page',()=>newPage()),btn('+ Folder',()=>newFolder())));
+      s.append(el('div',{className:'addrow'},ibtn('plus','Page',()=>newPage()),ibtn('plus','Folder',()=>newFolder())));
     }
   }
-  s.append(el('div',{className:'foot'},btn('Search',palette,{title:'Ctrl/⌘ K'}),btn('Settings',()=>go('settings'),{className:view.name==='settings'||view.name==='admin'?'on':''})));
+  s.append(el('div',{className:'foot'},ibtn('search','Search',palette,{title:'Ctrl or Command + K'}),ibtn('settings','Settings',()=>go('settings'),{className:view.name==='settings'||view.name==='admin'?'on':''})));
+  s.append(el('div',{className:'version',textContent:'Luma '+APP_VERSION}));
   if(Sync.info.code)s.append(el('div',{className:'muted sync-status',textContent:'Remote save: '+Sync.info.message}));
 }

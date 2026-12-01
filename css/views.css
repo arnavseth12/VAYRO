@@ -1,4 +1,4 @@
-.card{display:block;width:100%;border:1px solid var(--line);background:var(--side);border-radius:10px;padding:16px;margin:8px 0}
+.card{display:block;width:100%;border:1px solid var(--line);background:var(--side);border-radius:4px;padding:16px;margin:8px 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .cards .card{margin:0}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}

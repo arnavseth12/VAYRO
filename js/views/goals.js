@@ -15,7 +15,7 @@ function goalCard(g){
   const steps=stepsOf(g), done=steps.filter(t=>t.done).length;
   const bar=el('progress',{max:steps.length||1,value:done});bar.setAttribute('aria-label','Progress on '+g.title);
   const area=choose('Area',areaOptions(),g.area,v=>{g.area=v;save();render()});area.className='muted';
-  return el('section',{className:'soft'},el('h3',{textContent:(g.done?'✓ ':'')+g.title}),
+  return el('section',{className:'soft'},el('h3',{textContent:(g.done?'Completed: ':'')+g.title}),
     ...(g.target&&!g.done?[el('div',{className:'muted',textContent:targetText(g.target)})]:[]),bar,
     el('div',{className:'muted',textContent:steps.length?`${done} of ${steps.length} steps done`:'Break it into a first small step.'}),
     ...steps.map(t=>{const row=taskRow(taskItem(t),{star:!!t.date,goal:false});if(t.date)row.insertBefore(el('span',{className:'muted',textContent:niceDate(t.date)}),row.children[2]);
@@ -26,7 +26,7 @@ function goalCard(g){
 }
 function goals(m){
   let area='';
-  m.append(el('h1',{textContent:'Goals and projects'}),el('p',{className:'muted',textContent:'Turn something big, like “get healthier” or “study for exams”, into small steps. Use ⋯ to put a step on a day.'}),
+  m.append(el('h1',{textContent:'Goals and projects'}),el('p',{className:'muted',textContent:'Turn something big, like “get healthier” or “study for exams”, into small steps. Use the three-dot menu to put a step on a day.'}),
     ...(shows('areas')?[choose('New goal area',areaOptions(),'',v=>area=v)]:[]),adder('New goal or project',v=>addGoal(v,area)));
   const active=state.goals.filter(g=>!g.done), finished=state.goals.filter(g=>g.done);
   m.append(...active.map(goalCard));

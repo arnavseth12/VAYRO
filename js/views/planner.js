@@ -10,6 +10,6 @@ function day(m){
     el('div',{className:'form'},btn('←',()=>show(dayKey(addDays(d,-1))),{title:'Previous day'}),el('strong',{textContent:niceDate(key)}),btn('→',()=>show(dayKey(addDays(d,1))),{title:'Next day'}),datePicker('Go to day',key,show),btn('Today',()=>show(dayKey()))));
   const entries=timeline(d), loose=itemsOn(key).filter(i=>!i.time);
   m.append(el('h2',{textContent:'Timed'}),...entries.map(x=>x.row()));
-  if(!entries.length)m.append(el('p',{className:'muted',textContent:'Nothing at a set time. Use ⋯ on a task to give it one.'}));
+  if(!entries.length)m.append(el('p',{className:'muted',textContent:'Nothing at a set time. Use the three-dot menu on a task to give it one.'}));
   m.append(eventForm(key),el('h2',{textContent:'Any time of day'}),...loose.map(i=>taskRow(i)),adder('Add a task for this day',v=>addTask(v,key)));
 }

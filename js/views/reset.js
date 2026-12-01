@@ -14,7 +14,7 @@ function reset(m){
   m.append(el('h1',{textContent:'Weekly reset'}),el('div',{className:'muted',textContent:`Step ${resetStep+1} of ${steps.length} · ${current}`}));
   if(current==='Look back'){
     const done=allItems().filter(i=>i.done&&i.doneAt>=reviewKey&&i.doneAt<=reviewEnd);
-    m.append(el('h2',{textContent:`You finished ${done.length} task${done.length===1?'':'s'}`}),...done.map(i=>el('div',{textContent:'✓ '+i.title})),
+    m.append(el('h2',{textContent:`You finished ${done.length} task${done.length===1?'':'s'}`}),...done.map(i=>el('div',{},icon('check'),' '+i.title)),
       ...(shows('habits')?state.habits:[]).map(h=>{const c=habitWeek(h,review);return el('div',{className:'muted',textContent:`${h.name}: ${c.done} of ${c.planned} days`})}));
     const note=el('textarea',{value:peekWeek(reviewKey).reflection,placeholder:'What went well? What would make next week easier?',rows:4});
     note.setAttribute('aria-label','Reflection');note.oninput=()=>{weekData(reviewKey).reflection=note.value;save()};
@@ -31,7 +31,7 @@ function reset(m){
     m.append(el('h2',{textContent:'One next step per goal'}),...active.map(g=>{
       const next=nextStep(g);
       return el('div',{className:'leftover'},el('strong',{textContent:g.title}),next?taskRow(taskItem(next),{goal:false,star:false}):adder('Next step for '+g.title,v=>addStep(g,v)),
-        ...(next?[el('div',{className:'muted',textContent:next.date?'Planned for '+niceDate(next.date):'Use ⋯ to put it on a day.'})]:[]));
+        ...(next?[el('div',{className:'muted',textContent:next.date?'Planned for '+niceDate(next.date):'Use the three-dot menu to put it on a day.'})]:[]));
     }));
     if(!active.length)m.append(el('p',{className:'muted',textContent:'No active goals. You can skip this.'}));
   }else{

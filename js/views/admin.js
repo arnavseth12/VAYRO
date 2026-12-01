@@ -10,12 +10,13 @@ function admin(m){
       btn('Try onboarding',()=>enterTestMode('onboarding'),{className:'primary'}),btn('Try with sample data',()=>enterTestMode('sample')),btn('Try an empty planner',()=>{enterTestMode('empty');state.settings.onboarded=true;render()}),
       ...(sandbox?[btn('Exit test mode',exitTestMode)]:[])),
     card('Jump to a setup step','Opens that step in test mode.',...STEPS.map((s,i)=>btn(`${i+1}. ${s.name}`,()=>{enterTestMode('empty');onboard(i)}))),
-    card('Your real planner',[count(real.tasks.length,'task'),count(real.habits.length,'habit'),count(real.routines.length,'routine'),count(real.goals.length,'goal'),count(real.nodes.filter(n=>n.type==='page').length,'note'),`${Math.ceil(JSON.stringify(real).length/1024)} KB`].join(' · '),
+    card('Your real planner',[count(real.tasks.length,'task'),count(real.entries.length,'daily page'),count(real.habits.length,'habit'),count(real.routines.length,'routine'),count(real.goals.length,'goal'),count(real.nodes.filter(n=>n.type==='page').length,'note'),`${Math.ceil(JSON.stringify(real).length/1024)} KB`].join(' · '),
       ...(sandbox?[el('span',{className:'muted',textContent:'Exit test mode to manage it.'})]:[
         btn('Export backup',exportJSON),btn('Run setup on my real planner',()=>onboard(0)),
-        btn('Erase my planner…',()=>{
-          if(prompt('This erases the planner in this browser and turns off remote save. A backup downloads first.\n\nType ERASE to continue.')!=='ERASE')return;
-          exportJSON();Sync.disconnect();state=defaults();persist();resetScreens();view={name:'today'};render();onboard(0);
+        btn('Erase my planner…',async()=>{
+          if(prompt('This erases the planner, daily pages and photos in this browser and turns off remote save. A backup downloads first.\n\nType ERASE to continue.')!=='ERASE')return;
+          if(!await exportJSON()&&!confirm('Some photos are missing from the backup. Erase anyway?'))return;
+          Sync.disconnect();await Photos.clear().catch(()=>{});state=defaults();persist();resetScreens();view={name:'today'};render();onboard(0);
         })])),
     card('Admin login','Saved only in this browser. It hides this screen but does not encrypt or protect your notes.',
       btn('Log out',()=>{if(sandbox)exitTestMode();Admin.logout();view={name:'admin'};render()}),

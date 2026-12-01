@@ -1,5 +1,5 @@
 'use strict';
-// Vayro starts simple. These sections can be switched on or off; hiding one never deletes anything.
+// Luma starts simple. These sections can be switched on or off; hiding one never deletes anything.
 const SECTIONS=[
   ['habits','Habits and routines','Small things you repeat'],
   ['reset','Weekly reset','A short review once a week'],

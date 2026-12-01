@@ -4,7 +4,7 @@ function drawLinks(n){
   const box=$('#links');if(!box)return;box.replaceChildren();
   const out=linkNames(n), back=n.title?pages().filter(p=>p.id!==n.id&&linkNames(p).some(x=>same(x,n.title))):[];
   if(out.length)box.append(el('h4',{textContent:'Links on this page'}),...out.map(name=>btn('↗ '+name,()=>{const t=pages().find(p=>same(p.title,name));openPage((t||create('page',n.parent,name)).id)})));
-  if(back.length)box.append(el('h4',{textContent:'Backlinks'}),...back.map(p=>btn(label(p),()=>openPage(p.id))));
+  if(back.length)box.append(el('h4',{textContent:'Backlinks'}),...back.map(p=>ibtn(nodeIcon(p),label(p),()=>openPage(p.id))));
 }
 
 function drawBlocks(n){
@@ -12,10 +12,10 @@ function drawBlocks(n){
   $('#body').replaceChildren(...n.blocks.map(b=>{
     num=b.type==='numlist'?num+1:0;
     const row=el('div',{className:`block ${b.type}${b.done?' done':''}`});
-    if(b.type==='divider'){row.append(el('hr'),btn('×',()=>{n.blocks.splice(n.blocks.indexOf(b),1);touch(n);drawBlocks(n)},{title:'Delete divider'}));return row}
+    if(b.type==='divider'){row.append(el('hr'),iconBtn('close','Delete divider',()=>{n.blocks.splice(n.blocks.indexOf(b),1);touch(n);drawBlocks(n)}));return row}
     if(b.type==='bullet')row.append(el('span',{className:'mark',textContent:'•'}));
     if(b.type==='numlist')row.append(el('span',{className:'mark',textContent:num+'.'}));
-    if(b.type==='callout')row.append(el('span',{textContent:'💡'}));
+    if(b.type==='callout')row.append(icon('bulb'));
     if(b.type==='todo'){const c=el('input',{type:'checkbox',checked:!!b.done});c.style.marginTop='7px';c.setAttribute('aria-label','Done');c.onchange=()=>{b.done=c.checked;b.doneAt=b.done?dayKey():'';row.classList.toggle('done',b.done);touch(n)};row.append(c)}
     const t=el('div',{className:'text',textContent:b.text});
     t.setAttribute('contenteditable','true');t.setAttribute('role','textbox');t.setAttribute('aria-label',b.type+' block');t.dataset.id=b.id;

@@ -2,7 +2,7 @@
 // Test mode swaps in a temporary workspace. While it is on, nothing is saved or synced,
 // so reloading the page also brings your real planner back.
 let sandbox=null;
-function resetScreens(){weekOffset=0;monthOffset=0;resetStep=0;dayShown='';wrapOpen=false;openRoutines.clear();reminded.clear();$('.overlay')?.remove();$('#toast')?.remove();$('#capture')?.remove();$('#palette')?.remove()}
+function resetScreens(){weekOffset=0;monthOffset=0;resetStep=0;dayShown='';wrapOpen=false;openRoutines.clear();Photos.forgetTemp();reminded.clear();$('.overlay')?.remove();$('#toast')?.remove();$('#capture')?.remove();$('#palette')?.remove()}
 function enterTestMode(kind){
   const real=sandbox?sandbox.real:state;
   resetScreens();
@@ -47,5 +47,6 @@ function loadSample(){
   create('page',null,'Monthly budget',{area:'money',blocks:[block('p','Rent, food, transport')]});
   addClass({...blankClass(),name:'Biology 101',days:[1,3,5],start:'10:00',end:'10:50'});
   weekData(weekKey()).priorities=['Pass the bio quiz','Sleep earlier',''];
+  state.entries.push({id:uid(),date:day(-1),created:Date.now()-864e5,photos:[],text:'Rainy all morning. Finished the reading I kept putting off and felt lighter after.\nCalled home. Slept better.'});
   view={name:'today'};
 }

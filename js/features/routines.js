@@ -18,8 +18,8 @@ function routineCard(r,{edit=false}={}){
     const c=el('input',{type:'checkbox',checked:!!r.log[key]?.[s.id],disabled:!due});
     c.onchange=()=>{toggleRoutineStep(r,s);render()};
     const row=el('div',{className:'task'},el('label',{className:'tasktitle'},c,' '+s.text));
-    if(edit)row.append(btn('↑',()=>{const i=r.steps.indexOf(s);if(i>0){r.steps.splice(i-1,0,...r.steps.splice(i,1));save();render()}},{title:'Move step up',disabled:r.steps[0]===s}),
-      btn('✎',()=>{const t=ask('Rename step',s.text);if(t){s.text=t;save();render()}},{title:'Rename step'}),btn('×',()=>{r.steps.splice(r.steps.indexOf(s),1);save();render()},{title:'Remove step'}));
+    if(edit)row.append(iconBtn('up','Move step up',()=>{const i=r.steps.indexOf(s);if(i>0){r.steps.splice(i-1,0,...r.steps.splice(i,1));save();render()}},{disabled:r.steps[0]===s}),
+      iconBtn('edit','Rename step',()=>{const t=ask('Rename step',s.text);if(t){s.text=t;save();render()}}),iconBtn('close','Remove step',()=>{r.steps.splice(r.steps.indexOf(s),1);save();render()}));
     box.append(row);
   }
   if(edit)box.append(editor(r,render),adder('Add a step to '+r.name,v=>{r.steps.push({id:uid(),text:v});save()}),
