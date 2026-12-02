@@ -1,6 +1,18 @@
 # Luma
 
+![Homepage image](homepage.png)
+
 A calm daily planner: Today, day and week planner, quick capture, habits and routines, goals, life areas and weekly reset. It starts simple; switch on notes, goals, life areas or classes in Settings > Customize. Pick templates on the Community page.
+
+## Quick start
+
+Luma has no packages to install. You only need [Node.js](https://nodejs.org) 18 or newer. From the folder that contains this README, run:
+
+```bash
+node server/server.js
+```
+
+Then open http://127.0.0.1:3000 in your browser.
 
 ## Run it
 - Quickest: double-click `index.html`.
